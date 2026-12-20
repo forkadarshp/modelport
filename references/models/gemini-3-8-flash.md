@@ -2,20 +2,22 @@
 
 What changes when you move code to `gemini-3.8-flash`, the fix for each, and what to re-tune.
 
-Model ID: `gemini-3.8-flash` (generally available)
+Model ID: `gemini-3.8-flash` (active; `gemini-4.md` has the current models)
 Context / output: 1M tokens / 64K tokens
 Default thinking level: `medium`
 Pricing: $0.75 / $3.75 per million input / output tokens through Dec 31, 2026.
 $1.50 / $7.50 from Jan 1, 2027. The introductory rate also applies to Gemini
 3.6 Flash.
-Last verified: 2026-10-11
-Source: Google "What's new in Gemini 3.8 Flash" (last updated 2026-10-09) and
-the Gemini API pricing page. The release date is not stated on either page.
+Last verified: 2026-12-20
+Source: Google "What's new in Gemini 3.8 Flash", the pricing page, and the
+deprecations page. Released 2026-09-02, no shutdown date announced.
 
-Google's most intelligent Flash model. The pricing page lists no Pro model
-newer than `gemini-3.1-pro-preview`. Gemini 3.6 Flash stays supported.
+Previous-generation Flash model, still served. For new migrations target
+`gemini-helium` (see `gemini-4.md`). Use this guide for the 3.x checklist, or
+when staying on 3.8 Flash. `gemini-3.7-flash` requests route to 3.8 Flash, and
+`gemini-3.5-flash` requests route to 3.6 Flash.
 
-## Current model lineup (pricing page, per 1M tokens in / out)
+## Gemini 3.x lineup (per 1M tokens in / out)
 
 | Model | Model ID | Price |
 | :---- | :------- | :---- |
@@ -43,8 +45,8 @@ tokens on long tasks. Lower the level on everyday tasks to cut token use.
 | :--- | :----- |
 | 1 | Set the model string to `gemini-3.8-flash`. |
 | 2 | Replace `thinking_budget` with the string enum `thinking_level`. Sending both returns 400. |
-| 3 | Remove `temperature`, `top_p`, `top_k`, `candidate_count`. `candidate_count` is unsupported in Gemini 3 and later. Secondary guides disagree on whether the sampling parameters error or are silently ignored. Remove them and test. |
-| 4 | Remove prefilled model turns. Use server-side `previous_interaction_id` for multi-turn conversations. |
+| 3 | Remove `temperature`, `top_p`, `top_k`, `candidate_count`. `candidate_count` is unsupported in Gemini 3 and later. In-range sampling values are silently ignored; out-of-range values return 400. |
+| 4 | Remove prefilled model turns (400). Use server-side `previous_interaction_id` for multi-turn conversations. |
 | 5 | Function calling: put multimodal assets inside the response payload, format inline instructions with `\n\n`, and for `generateContent` make every `FunctionResponse` include `call_id` and `name`. For `Malformed_Function_Call` errors tied to text before a tool call, see the linked workarounds on the Google page. |
 | 6 | Preserve thought signatures per the Gemini 3 requirements. Thought preservation across turns is on by default. |
 
@@ -58,7 +60,7 @@ tokens on long tasks. Lower the level on everyday tasks to cut token use.
   Gemini 3.8 Flash. Override via `agent_config`.
 - The older Gemini 3 developer guide is deprecated. Prefer the
   "What's new in Gemini 3.8 Flash" page.
-- `gemini-2.5-flash-image` shuts down 2026-10-02.
+- `gemini-2.5-flash-image` shut down 2026-10-02.
 
 ## Upgrade paths
 
@@ -73,7 +75,7 @@ tokens on long tasks. Lower the level on everyday tasks to cut token use.
 
 | Version | Model ID | Status |
 | :------ | :------- | :----- |
-| Gemini 3.8 Flash | `gemini-3.8-flash` | Current (GA) |
+| Gemini 3.8 Flash | `gemini-3.8-flash` | Active |
 | Gemini 3.6 Flash | `gemini-3.6-flash` | Supported |
 | Gemini 3.1 Pro Preview | `gemini-3.1-pro-preview` | Preview |
-| Gemini 2.5 Pro | `gemini-2.5-pro` | Older |
+| Gemini 2.5 Pro | `gemini-2.5-pro` | Routed to 3.8 Flash since 2026-12-01 |

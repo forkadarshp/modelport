@@ -7,7 +7,7 @@ reference. The authoritative rules are in `SKILL.md`.
 
 1. No conversational filler. No pleasantries. No intro/outro.
 2. Dense bullet points. Omit verbs where possible.
-3. `->` for state transitions (e.g. `GPT-4 -> Claude-3`).
+3. `->` for state transitions (e.g. `gpt-5 -> gpt-6.2-sol`).
 4. Code diffs only — never reprint entire files.
 5. State only: what changed, why, what was validated.
 

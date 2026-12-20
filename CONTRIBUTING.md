@@ -32,6 +32,7 @@ Run validations before opening a pull request:
 ```bash
 python3 scripts/validate_skill.py .
 npx markdownlint-cli2 "**/*.md"
+(cd harness && python3 -m unittest discover -s tests)
 ```
 
 ## Adding or updating a model guide

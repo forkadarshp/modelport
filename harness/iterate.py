@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """Prompt-optimization sweep.
 
-Runs a sequence of enhanced-prompt revisions through the benchmark and prints
-the score trajectory — the iterate-on-failures loop the harness is built for.
-Each revision adds one prompt-engineering technique aimed at the dimension the
-previous step was still failing, until the prompt levers run out and the score
-plateaus (the last failures need more than prompting).
-
-The revision clauses are derived from the scenario, so the sweep works on any
-scenario, not just the bundled one.
+Adds one prompt technique per step until the score plateaus. Steps derive from
+the scenario, so any scenario works.
 
 Usage:
   python3 iterate.py                                   # offline simulator
@@ -62,8 +56,9 @@ def main():
     steps = build_steps(sc)
     base_prompt = sc["prompts"]["baseline"]
 
-    A = run.run_arm(prov, old, base_prompt, sc, sc["sim"][old])
-    B = run.run_arm(prov, new, base_prompt, sc, sc["sim"][new])
+    prices = {m: sc["sim"][m] for m in (old, new)}
+    A = run.run_arm(prov, old, base_prompt, sc, prices[old])
+    B = run.run_arm(prov, new, base_prompt, sc, prices[new])
 
     print(f"\nPrompt-optimization sweep — scenario: {sc['name']}  |  provider: {args.provider}")
     if args.provider == "sim":
@@ -76,7 +71,7 @@ def main():
 
     best = (-1.0, 0)
     for i, (label, _) in enumerate(steps):
-        C = run.run_arm(prov, new, prompt_at(role, steps, i), sc, sc["sim"][new])
+        C = run.run_arm(prov, new, prompt_at(role, steps, i), sc, prices[new])
         comp = run.composite([A, B, C])
         print(f"{i + 1:>2}  +{label:<19} {C['task'] * 100:>4.0f}% {C['contract'] * 100:>4.0f}% "
               f"{C['tool'] * 100:>4.0f}% {comp[2]:>5.2f} {comp[2] - comp[1]:>+7.2f}  {len(C['fails'])}")

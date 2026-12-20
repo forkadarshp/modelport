@@ -7,6 +7,9 @@ Cached input: $0.50 per million tokens
 Long-context (>270k input): 2x input, 1.5x output
 Status: legacy. Superseded by `gpt-6.md`. Still the required layer when
 upgrading from GPT-4o or o-series.
+
+When layering toward GPT-6, apply the steps here but take the model ID from
+`gpt-6.md`.
 Last verified: legacy, written at the GPT-5.5 launch (April to May 2026)
 
 ## Variants
@@ -15,7 +18,9 @@ Last verified: legacy, written at the GPT-5.5 launch (April to May 2026)
 | :------ | :------- | :------- | :---------------- |
 | GPT-5.5 | `gpt-5.5` | Complex agentic tasks, coding, reasoning | $5 / $30 |
 | GPT-5.5 Pro | `gpt-5.5-pro` | High-stakes deep reasoning, max compute | $30 / $180 |
-| GPT-5.5 Instant | `gpt-5.5-instant` | Fast everyday tasks, low latency | TBD |
+
+GPT-5.5 Instant has no API ID of its own. `chat-latest` serves ChatGPT's
+current Instant model and moves over time.
 
 ## Reasoning effort levels
 
@@ -139,16 +144,13 @@ If migrating from o-series reasoning models:
   aggressively.
 - **Long-context pricing jump**: Above ~270k input tokens, pricing doubles for
   input. Chunk large contexts or use summarization if cost-sensitive.
-- **Hybrid architecture**: Consider using GPT-5.5 for execution and o3 for
-  planning/judgment in complex workflows. They complement each other well.
 
 ## Model ID reference
 
 | Version | Model ID | Status |
 | :------ | :------- | :----- |
-| GPT-5.5 | `gpt-5.5` | Current (GA) |
-| GPT-5.5 Pro | `gpt-5.5-pro` | Current (GA) |
-| GPT-5.5 Instant | `gpt-5.5-instant` | Current (GA) |
-| GPT-4o | `gpt-4o` | Active |
-| o3 | `o3` | Active |
-| o3-mini | `o3-mini` | Active |
+| GPT-5.5 | `gpt-5.5` | Previous generation |
+| GPT-5.5 Pro | `gpt-5.5-pro` | Previous generation |
+| GPT-4o | `gpt-4o` | Deprecated, shuts down 2027-01-14 |
+| o3 | `o3` | Shut down 2026-12-11 |
+| o3-mini | `o3-mini` | Shut down 2026-10-23 |

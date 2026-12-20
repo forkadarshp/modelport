@@ -2,13 +2,14 @@
 
 What breaks when you move code to `claude-sonnet-5-5`, the fix for each, and what to re-tune.
 
-Model ID: `claude-sonnet-5-5` (Amazon Bedrock: `anthropic.claude-sonnet-5-5`)
+Model ID: `claude-sonnet-5-5` (Amazon Bedrock: `anthropic.claude-sonnet-5-5` on
+bedrock-mantle; `global.` or a regional prefix on bedrock-runtime)
 Pricing: $2 / $10 per million input / output tokens (same as Sonnet 5)
-Cache reads: $0.20 per million tokens
+Cache reads: $0.10 per million tokens
 Context / output: 1M tokens / 128K tokens
-Last verified: 2026-10-11
-Source: Anthropic API migration guide (bundled `claude-api` skill, cached
-2026-10-06) and platform docs
+Last verified: 2026-12-20
+Source: Anthropic model migration guide, "What's new", pricing, and
+deprecations pages (platform docs)
 
 This is the current Sonnet. Layered guide: coming from Sonnet 4.6 or older,
 apply the earlier sections first (see "Upgrade paths").
@@ -34,8 +35,8 @@ apply the earlier sections first (see "Upgrade paths").
 | `between_tools` limits | No other field inside `thinking`. No per-message effort change. Accepted by Sonnet 5.5 only, so drop it from any body re-sent to another model. |
 | Forced tool use | `tool_choice` `any` and `tool` 400 (also on `count_tokens`). Use `auto` + `strict: true` + a prompt instruction, or structured outputs. |
 | Computer use | `computer_20251124` 400s on the Claude API and Google Cloud. Use `computer_toolset_20260801`. Amazon Bedrock still accepts `computer_20251124`. Do not prune old screenshots client-side: it invalidates later thinking blocks. |
-| Preserved thinking | Enforced by default on the Claude API and Amazon Bedrock for accounts created on or after 2026-08-31. `block_binding` works only with adaptive thinking. Keep histories append-only. |
-| Advisor tool | Rejects Opus 4.8, 4.7, 4.6, Sonnet 5, and Sonnet 4.6 advisors. Accepted advisors return encrypted advice. |
+| Preserved thinking | A failed prefix check may or may not return 400 when `prefix_mismatch_behavior` is unset, so set it explicitly. `block_binding` works only with adaptive thinking. Keep histories append-only. |
+| Advisor tool | Accepts only the advisors in its compatibility list; Opus 4.8, Opus 4.7, and Sonnet 5 advisors 400. Accepted advisors return encrypted advice. |
 | Refusals | Five `stop_details` categories: `cyber`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms`. Server-side fallback retries only `cyber` and `frontier_llm`. |
 
 ## Silent changes
@@ -87,4 +88,4 @@ apply the earlier sections first (see "Upgrade paths").
 | Sonnet 5.5 | `claude-sonnet-5-5` | Current |
 | Sonnet 5 | `claude-sonnet-5` | Active |
 | Sonnet 4.6 | `claude-sonnet-4-6` | Active |
-| Sonnet 4.5 | `claude-sonnet-4-5` | Active |
+| Sonnet 4.5 | `claude-sonnet-4-5` | Retired 2026-11-30 |

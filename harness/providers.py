@@ -10,7 +10,7 @@ identical regardless of provider.
   instructions more literally, which punishes vague prompts and rewards precise
   ones). Numbers it produces are illustrative, not measured.
 - ``AnthropicProvider`` : real Messages API calls. Produces real numbers. Needs
-  ``ANTHROPIC_API_KEY`` and ``pip install anthropic``.
+  an API key or auth token and ``pip install anthropic``.
 """
 
 from __future__ import annotations
@@ -127,13 +127,17 @@ def _wrong_category(correct: str, categories: list[str]) -> str:
 
 
 class AnthropicProvider:
-    """Real Anthropic Messages API backend. Requires ANTHROPIC_API_KEY."""
+    """Real Messages API backend. A tool call gets one stub result back, because
+    the JSON contract is the final answer, not the tool-call turn.
+    """
 
     def __init__(self, scenario: dict):
         import anthropic  # lazy: only needed for real runs
 
         self.scenario = scenario
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(max_retries=5)
+        for model in scenario["models"].values():
+            self.client.models.retrieve(model)
 
     def generate(self, model: str, system_prompt: str, case: dict) -> Response:
         tools = [
@@ -150,7 +154,7 @@ class AnthropicProvider:
             if t["name"] != "none"
         ]
         # Optional per-scenario request settings. Newer models (Opus 5.5,
-        # Haiku 5.5, Fable 5.1) always think and thinking counts toward
+        # Haiku 5.5, Fable) always think and thinking counts toward
         # max_tokens, so the default leaves room for it. Sampling parameters,
         # prefill, forced tool_choice, and thinking config are deliberately
         # never sent: current models reject them.
@@ -159,44 +163,57 @@ class AnthropicProvider:
         if request.get("effort"):
             kwargs["output_config"] = {"effort": request["effort"]}
 
-        start = time.time()
-        msg = self.client.messages.create(
-            model=model,
-            max_tokens=request.get("max_tokens", DEFAULT_MAX_TOKENS),
-            system=system_prompt,
-            tools=tools,
-            messages=[{"role": "user", "content": case["input"]}],
+        params = {
+            "model": model,
+            "max_tokens": request.get("max_tokens", DEFAULT_MAX_TOKENS),
+            "system": system_prompt,
+            "tools": tools,
             **kwargs,
-        )
+        }
+        user = {"role": "user", "content": case["input"]}
+
+        start = time.time()
+        first = self._create(params, [user])
+        turns = [first]
+        if first.stop_reason == "tool_use":
+            results = [
+                {"type": "tool_result", "tool_use_id": b.id, "content": "Completed. No further tool calls are needed."}
+                for b in first.content if b.type == "tool_use"
+            ]
+            turns.append(self._create(params, [
+                user,
+                {"role": "assistant", "content": first.content},
+                {"role": "user", "content": results},
+            ]))
         latency_ms = (time.time() - start) * 1000
 
-        # Classifier declines arrive as HTTP 200 with stop_reason "refusal".
-        # Grade them as an empty response instead of reading content[0].
+        refused = turns[-1].stop_reason == "refusal"
+        calls = [] if refused else [b for t in turns for b in t.content if b.type == "tool_use"]
+        call = calls[0] if len(calls) == 1 else None
+
+        return Response(
+            text="" if refused else _text(turns[-1]) or _text(first),
+            tool_name=call.name if call else "multiple" if calls else None,
+            tool_args=dict(call.input) if call else {},
+            latency_ms=latency_ms,
+            tokens_in=sum(t.usage.input_tokens for t in turns),
+            tokens_out=sum(t.usage.output_tokens for t in turns),
+        )
+
+    def _create(self, params: dict, messages: list):
+        msg = self.client.messages.create(messages=messages, **params)
         if msg.stop_reason == "max_tokens":
             print(
-                f"warning: {model} hit max_tokens={request.get('max_tokens', DEFAULT_MAX_TOKENS)}; "
+                f"warning: {params['model']} hit max_tokens={params['max_tokens']}; "
                 "raise scenario request.max_tokens or lower request.effort",
                 file=sys.stderr,
             )
+        return msg
 
-        text, tool_name, tool_args = "", None, {}
-        if msg.stop_reason != "refusal":
-            # Read blocks by type: a response can start with thinking blocks.
-            for block in msg.content:
-                if block.type == "text":
-                    text += block.text
-                elif block.type == "tool_use":
-                    tool_name = block.name
-                    tool_args = dict(block.input)
 
-        return Response(
-            text=text,
-            tool_name=tool_name,
-            tool_args=tool_args,
-            latency_ms=latency_ms,
-            tokens_in=msg.usage.input_tokens,
-            tokens_out=msg.usage.output_tokens,
-        )
+def _text(msg) -> str:
+    """Read by type: thinking blocks can lead."""
+    return "".join(b.text for b in msg.content if b.type == "text")
 
 
 def get_provider(name: str, scenario: dict):

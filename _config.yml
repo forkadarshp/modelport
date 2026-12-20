@@ -1,8 +1,9 @@
 # GitHub Pages site config. The repo root is the site source, so every guide
 # becomes an indexable page. The skill itself does not read this file.
 title: ModelPort
+tagline: LLM model migration skill for Claude, GPT and Gemini
 description: >-
-  Upgrade LLM code to Claude Opus 5.5, GPT-6, or Gemini 3.8 without breaking
+  Upgrade LLM code to Claude Opus 5.5, GPT-6, or Gemini 4 without breaking
   prod. Breaking changes, fixes, and an agent skill that applies them.
 url: https://forkadarshp.github.io
 baseurl: /modelport
@@ -10,6 +11,103 @@ theme: jekyll-theme-primer
 plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
+defaults:
+  - scope:
+      path: references/breaking-changes.md
+    values:
+      description: >-
+        LLM upgrade errors for Claude, GPT-6 and Gemini 4, with causes and
+        fixes: 400s from thinking, tool_choice and temperature, silent
+        changes, retired models.
+  - scope:
+      path: references/models/INDEX.md
+    values:
+      description: >-
+        Registry of ModelPort's Claude, GPT and Gemini migration guides:
+        model IDs, status, upgrade paths, and freshness rules.
+  - scope:
+      path: references/models/claude-fable-5-2.md
+    values:
+      description: >-
+        Migrate to Claude Fable 5.2: prefix checks that now return 400, the
+        computer use toolset, advisor limits, a new refusal category, and
+        pricing.
+  - scope:
+      path: references/models/claude-opus-5-5.md
+    values:
+      description: >-
+        Migrate to Claude Opus 5.5: fix disabled thinking, forced
+        tool_choice and computer_20251124 errors, set effort, and follow the
+        upgrade path.
+  - scope:
+      path: references/models/claude-sonnet-5-5.md
+    values:
+      description: >-
+        Migrate to Claude Sonnet 5.5: replace disabled thinking with low
+        effort or between_tools, drop forced tool_choice, and set effort
+        explicitly.
+  - scope:
+      path: references/models/claude-haiku-5-5.md
+    values:
+      description: >-
+        Migrate from Haiku 4.5 to Claude Haiku 5.5: budget_tokens, sampling
+        and prefill errors, thinking counted in max_tokens, about 30% more
+        tokens.
+  - scope:
+      path: references/models/claude-fable-5-1.md
+    values:
+      description: >-
+        Legacy Claude Fable 5.1 guide, the required layer from Fable 5:
+        always-on thinking, no forced tool_choice, refusal fallback,
+        preserved thinking.
+  - scope:
+      path: references/models/claude-opus-4-8.md
+    values:
+      description: >-
+        Legacy Claude Opus 4.8 guide, a layer on the way to Opus 5.5: Opus
+        4.7 breaking changes to sampling, extended thinking, tokenizer, and
+        prefills.
+  - scope:
+      path: references/models/claude-opus-4-6.md
+    values:
+      description: >-
+        Legacy Claude Opus 4.6 notes: adaptive thinking in place of
+        budget_tokens, effort levels, 1M context, and prompt quirks when
+        coming from Opus 4.x.
+  - scope:
+      path: references/models/claude-sonnet-4-5.md
+    values:
+      description: >-
+        Legacy Claude Sonnet 4.5 notes for layered upgrades. Retired on the
+        Claude API since 2026-11-30: migrate to Claude Sonnet 5.5.
+  - scope:
+      path: references/models/gpt-6.md
+    values:
+      description: >-
+        Migrate to GPT-6.3 Astra, 6.2 Sol, 6.1 Terra or 6 Luna: Responses
+        API tool calling, temperature and top_p limits, reasoning effort,
+        prompt caching.
+  - scope:
+      path: references/models/gpt-5-5.md
+    values:
+      description: >-
+        Legacy GPT-5.5 guide, the layer before GPT-6 when coming from GPT-4o
+        or o-series: Responses API, reasoning effort, structured outputs,
+        testing.
+  - scope:
+      path: references/models/gemini-4.md
+    values:
+      description: >-
+        Migrate to Gemini 4 Carbon, Neon, Helium or Hydrogen: remove
+        explicit context caching, replace thinking_budget with
+        thinking_level, set timeouts.
+  - scope:
+      path: references/models/gemini-3-8-flash.md
+    values:
+      description: >-
+        Gemini 3.8 Flash migration checklist: thinking_level replaces
+        thinking_budget, sampling parameters and prefill go away, function
+        calling changes.
 exclude:
   - harness/
   - scripts/

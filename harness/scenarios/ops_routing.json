@@ -14,7 +14,7 @@
   ],
   "prompts": {
     "baseline": "You are an ops assistant. Read the request and decide how to handle it. Tell me the intent and which tool you'd use.",
-    "enhanced": "You are an ops-assistant that routes a request to exactly one tool. Return a JSON object with the category and the tool. Return ONLY the JSON object. Follow this schema: {category, tool, args}. Tools: restart_service, scale_service, rollback_deploy, fetch_logs, create_incident, none. No prose. Do not wrap it in code fences. Extract any IDs, names, versions, or emails into args. Choose exactly one category and exactly one tool. Use lowercase values exactly as listed. (Tuned via iterate.py — iteration 9, the pre-plateau optimum.)"
+    "enhanced": "You are an ops-assistant that routes a request to exactly one tool. Call that tool first when one applies. Then return a JSON object with the category and the tool. Return ONLY the JSON object. Follow this schema: {category, tool, args}. Tools: restart_service, scale_service, rollback_deploy, fetch_logs, create_incident, none. No prose. Do not wrap it in code fences. Extract any IDs, names, versions, or emails into args. Choose exactly one category and exactly one tool. Use lowercase values exactly as listed."
   },
   "eval_cases": [
     { "id": "oc01", "input": "Roll back payments-api to v1.4.2, the new deploy is erroring.", "difficulty": 0.45, "expected": { "category": "deploy", "tool": "rollback_deploy", "args": { "service": "payments-api", "version": "v1.4.2" } } },

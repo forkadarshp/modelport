@@ -79,9 +79,6 @@ class TestSimAndLoop(unittest.TestCase):
                 self.assertGreater(comp[2], comp[1])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class _Block:
     def __init__(self, type, **kw):
@@ -148,3 +145,27 @@ class TestAnthropicProviderNewModels(unittest.TestCase):
             "claude-opus-5-5", "sys", self.CASE)
         self.assertEqual(resp.text, "")
         self.assertIsNone(resp.tool_name)
+
+    def test_tool_call_gets_a_result_and_the_contract_comes_from_the_final_turn(self):
+        first = _Msg([_Block("tool_use", id="t1", name="lookup", input={"id": "4471"})], "tool_use")
+        final = _Msg([_Block("text", text='{"tool": "lookup"}')])
+        prov = _provider({}, first)
+        replies = iter([first, final])
+        prov.client.create = lambda **kwargs: prov.client.calls.append(kwargs) or next(replies)
+        resp = prov.generate("claude-opus-5-5", "sys", self.CASE)
+        self.assertEqual(prov.client.calls[1]["messages"][-1]["content"][0]["tool_use_id"], "t1")
+        self.assertEqual((resp.text, resp.tool_name, resp.tokens_out), ('{"tool": "lookup"}', "lookup", 10))
+
+    def test_refused_follow_up_and_extra_calls_do_not_pass(self):
+        call = _Block("tool_use", id="t1", name="lookup", input={})
+        first = _Msg([_Block("text", text='{"tool": "lookup"}'), call], "tool_use")
+        for final, want in ((_Msg([], "refusal"), ("", None)), (_Msg([call]), ('{"tool": "lookup"}', "multiple"))):
+            prov = _provider({}, first)
+            replies = iter([first, final])
+            prov.client.create = lambda **kwargs: next(replies)
+            resp = prov.generate("claude-opus-5-5", "sys", self.CASE)
+            self.assertEqual((resp.text, resp.tool_name), want)
+
+
+if __name__ == "__main__":
+    unittest.main()

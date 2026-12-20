@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def run_arm(provider, model, prompt, scenario, prices):
         "contract": sum(r["contract"] for r in rows) / n,
         "tool": sum(r["tool"] for r in rows) / n,
         "p50_ms": statistics.median(lat),
-        "p95_ms": sorted(lat)[max(0, int(0.95 * n) - 1)],
+        "p95_ms": sorted(lat)[math.ceil(0.95 * n) - 1],
         "cost": sum(costs) / n,
         "fails": fails,
     }
@@ -105,6 +106,8 @@ def main():
     ap.add_argument("--provider", default="sim", choices=["sim", "anthropic"])
     ap.add_argument("--out", default=str(Path(__file__).parent / "results.json"))
     args = ap.parse_args()
+    if not Path(args.out).parent.is_dir():
+        ap.error(f"--out directory does not exist: {Path(args.out).parent}")
 
     scenario = json.loads(Path(args.scenario).read_text())
     provider = get_provider(args.provider, scenario)
@@ -112,7 +115,8 @@ def main():
     base_p, enh_p = scenario["prompts"]["baseline"], scenario["prompts"]["enhanced"]
 
     arm_specs = [("A baseline", old, base_p), ("B naive swap", new, base_p), ("C ModelPort", new, enh_p)]
-    arms = [run_arm(provider, m, p, scenario, scenario["sim"][m]) for _, m, p in arm_specs]
+    prices = {m: scenario["sim"][m] for m in (old, new)}
+    arms = [run_arm(provider, m, p, scenario, prices[m]) for _, m, p in arm_specs]
 
     table, comp = leaderboard(arms)
     print(f"\nScenario: {scenario['name']}  |  provider: {args.provider}  |  n={len(scenario['eval_cases'])}")

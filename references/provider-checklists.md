@@ -11,11 +11,15 @@ Provider-specific reminders to use during migration.
 - Verify structured output mode and schema handling.
 - Run at least one streamed and one non-streamed smoke test where relevant.
 
-- Check for the 5.x-era breaking changes when targeting the latest models:
+- Check for the breaking changes when targeting Opus 5.5, Sonnet 5.5, or Fable
+  (Haiku 5.5 still accepts forced `tool_choice` and disabled thinking):
   `thinking: {type: "disabled"}` and `budget_tokens` rejected, forced
   `tool_choice` (`any`, `tool`) rejected, sampling parameters and assistant
   prefill rejected, computer use via `computer_toolset_20260801`.
-- Handle `stop_reason: "refusal"` before reading `content`. Add a fallback.
+- On API version `2026-10-21` (new SDK majors), remove `temperature`, `top_p`,
+  and `top_k` for every model.
+- Handle `stop_reason: "refusal"` before reading `content`. Add a fallback where
+  the target guide supports one (not Haiku 5.5).
 - Keep conversations append-only when replaying thinking blocks (preserved
   thinking).
 - Set `output_config.effort` explicitly. Defaults differ per model.
@@ -36,6 +40,9 @@ Reference: [Anthropic model deprecations](https://platform.claude.com/docs/en/ab
 - Remove `temperature`, `top_p`, and `logprobs` when reasoning is on.
 - Replace unsupported effort values (`none`, `minimal`) per the target model.
 - Re-check prompt caching parameters (for example `prompt_cache_options.ttl`).
+- GPT-6.2 and later: keep the input prefix unchanged, and put stable
+  instructions in a `developer` message.
+- Check the deprecations page for the source model's shutdown date.
 
 For version-specific changelogs, reasoning effort levels, and migration steps,
 start at `references/models/INDEX.md` (e.g. `gpt-6.md`).
@@ -50,12 +57,15 @@ Reference: [OpenAI models](https://developers.openai.com/api/docs/models)
 - Validate multimodal pathways if image/file inputs are used.
 - Confirm output format consistency against existing parsers.
 - Replace `thinking_budget` with `thinking_level`. Do not send both.
-- Remove `temperature`, `top_p`, `top_k`, `candidate_count`, and prefilled
-  model turns on Gemini 3 and later.
+- Gemini 4: remove explicit context caching and set `thinking_level`.
+- Check whether the source model is already rerouted by the provider.
+- Gemini 3.5 Flash and later, all Gemini 4: remove `temperature`, `top_p`,
+  `top_k`, and `candidate_count` (out-of-range values return 400).
+- Gemini 3.6 Flash and later: remove prefilled model turns.
 - Re-check function-calling response shape and thought-signature handling.
 
 For version-specific steps, start at `references/models/INDEX.md` (e.g.
-`gemini-3-8-flash.md`).
+`gemini-4.md`).
 
 Reference: [Gemini model versions](https://ai.google.dev/gemini-api/docs/models)
 

@@ -22,6 +22,7 @@ jobs:
       - name: Check guide ages
         id: check
         continue-on-error: true
+        shell: bash
         run: python3 scripts/check_freshness.py . | tee freshness-report.txt
       - name: Open or update the freshness issue
         if: steps.check.outcome == 'failure'
@@ -30,7 +31,7 @@ jobs:
         run: |
           title="Model guides need re-verification"
           body="$(cat freshness-report.txt)"
-          existing="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')"
+          existing="$(gh issue list --state open --author "app/github-actions" --search "$title in:title" --json number --jq '.[0].number')"
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else

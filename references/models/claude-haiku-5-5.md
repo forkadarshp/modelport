@@ -2,14 +2,16 @@
 
 What breaks when you move code from Haiku 4.5 to `claude-haiku-5-5`, the fix for each, and what to re-tune.
 
-Model ID: `claude-haiku-5-5` (Amazon Bedrock: `anthropic.claude-haiku-5-5`)
+Model ID: `claude-haiku-5-5` (Amazon Bedrock: `anthropic.claude-haiku-5-5` on
+bedrock-mantle; `global.` or a regional prefix on bedrock-runtime)
 Pricing: $0.10 / $0.50 per million input / output tokens for prompts up to
 100K tokens. $0.50 / $2.50 above 100K tokens. (Haiku 4.5: $1 / $5 at any
 length.)
+Cache reads: $0.01 per million tokens ($0.05 above 100K)
 Context / output: 1M tokens / 128K tokens (Haiku 4.5: 200K / 64K)
-Last verified: 2026-10-11
-Source: Anthropic API migration guide (bundled `claude-api` skill, cached
-2026-10-06) and platform docs
+Last verified: 2026-12-20
+Source: Anthropic model migration guide, "What's new", pricing, and
+deprecations pages (platform docs)
 
 This is the current Haiku, for high-volume and latency-sensitive work:
 classification, routing, extraction, and sub-agent tasks.
@@ -29,10 +31,10 @@ classification, routing, extraction, and sub-agent tasks.
 | Change | Detail |
 | :----- | :----- |
 | Manual thinking budget | `{type: "enabled", budget_tokens: N}` 400s. Use `{type: "adaptive"}` (or omit) plus `output_config.effort`. |
-| Sampling parameters | `temperature` must be `1`, `top_p` must be `0.99`, any `top_k` 400s, and sending both `temperature` and `top_p` 400s. Omit all three. A `temperature=0` classifier: remove it and constrain output with structured outputs or an enum tool. |
+| Sampling parameters | On API version `2023-06-01`, `temperature` must be `1`, `top_p` must be `0.99`, any `top_k` 400s, and sending both `temperature` and `top_p` 400s. On `2026-10-21` any of the three 400s. Omit all three. A `temperature=0` classifier: remove it and constrain output with structured outputs or an enum tool. |
 | Assistant prefill | A final assistant turn 400s, even with thinking off. End `messages` with a user turn. Use `output_config.format`, an enum tool, or a prompt instruction. |
 | Computer use | `computer_20250124` 400s on the Claude API and Google Cloud. Use `computer_toolset_20260801`. Replace the `fine-grained-tool-streaming-2025-05-14` header with `eager_input_streaming: true`. Do not assume the Bedrock exception that Opus 5.5 and Sonnet 5.5 have. |
-| Preserved thinking | Replaying a thinking block after editing `system`, `tools`, or earlier `messages` 400s on accounts created on or after 2026-08-31. Keep histories append-only. |
+| Preserved thinking | Replaying a thinking block after editing `system`, `tools`, or earlier `messages` fails the prefix check, which may or may not return 400. Keep histories append-only. |
 | Refusals | Four categories: `cyber`, `bio`, `frontier_llm`, `general_harms`. Check `stop_reason` first. Do **not** send `fallbacks`: `"default"` leaves a decline declined, and a model list 400s. Handle it in the client. |
 
 ## Silent changes
