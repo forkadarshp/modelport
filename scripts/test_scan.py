@@ -45,6 +45,35 @@ class ScanTest(unittest.TestCase):
         found = self.found(a_dot_py='anthropic; model="claude-haiku-4-5"; budget_tokens=1024\n', b_dot_env="MODEL=o3\n")
         self.assertEqual([(f[0], f[3]) for f in found], [("CHECK", "budget_tokens"), ("FIX", "o3")])
 
+    def test_settings_are_found_without_a_provider_word_and_across_lines(self):
+        found = self.found(
+            a_dot_py='client.messages.create(\n  model=cfg.model,\n  tool_choice={\n    "type": "tool",\n  },\n'
+                     '  thinking={\n    "type": "disabled",\n  },\n)\n',
+            b_dot_ts="openai; x = { toolChoice: { type: 'any' }, maxTokens: 256 }\n",
+        )
+        self.assertEqual(
+            [(f[1], f[2], f[3]) for f in found],
+            [("a.py", 3, "tool_choice=tool"), ("a.py", 6, "thinking=disabled"),
+             ("b.ts", 1, "toolChoice: { type: any"), ("b.ts", 1, "maxTokens: 256")],
+        )
+
+    def test_prefixed_flag_and_dated_o_series_ids(self):
+        found = self.found(
+            a_dot_sh='run --model o3\nM=openrouter/openai/o4-mini\nMODEL=o1-2024-12-17\nx="model=\\"o3\\""\n',
+        )
+        self.assertEqual([f[3] for f in found], ["o3", "o4-mini", "o1", "o3"])
+
+    def test_output_is_capped_per_file_and_long_lines_finish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "h.csv").write_text("gpt-5\n" * 25)
+            (Path(tmp) / "min.js").write_text("model" * 100_000)
+            sys.argv, out = ["scan", tmp], io.StringIO()
+            with self.assertRaises(SystemExit), contextlib.redirect_stdout(out):
+                scan.main()
+        self.assertEqual(out.getvalue().count("h.csv:"), 21)
+        self.assertIn("5 more not shown", out.getvalue())
+        self.assertIn("25 to fix", out.getvalue())
+
     def test_unreadable_and_special_files_are_reported_not_fatal(self):
         with tempfile.TemporaryDirectory() as tmp:
             os.mkfifo(Path(tmp) / "pipe")

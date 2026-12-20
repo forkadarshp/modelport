@@ -34,7 +34,7 @@ apply the earlier sections first (see "Upgrade paths").
 | Disabled thinking | `{type: "disabled"}` 400s. First try adaptive thinking at `effort: "low"`. If the route must stay thinking-off, send `{type: "between_tools"}` at effort `high` or below. |
 | `between_tools` limits | No other field inside `thinking`. No per-message effort change. Accepted by Sonnet 5.5 only, so drop it from any body re-sent to another model. |
 | Forced tool use | `tool_choice` `any` and `tool` 400 (also on `count_tokens`). Use `auto` + `strict: true` + a prompt instruction, or structured outputs. |
-| Computer use | `computer_20251124` 400s on the Claude API and Google Cloud. Use `computer_toolset_20260801`. Amazon Bedrock still accepts `computer_20251124`. Do not prune old screenshots client-side: it invalidates later thinking blocks. |
+| Computer use | `computer_20251124` 400s on the Claude API and Google Cloud. Use `computer_toolset_20260801`. Amazon Bedrock still accepts `computer_20251124`. Do not prune old screenshots client-side: it invalidates later thinking blocks. Update the agent loop: dispatch on the `tool_use` block `name` and echo `toolset_name` on every result, or the request is rejected. |
 | Preserved thinking | A failed prefix check may or may not return 400 when `prefix_mismatch_behavior` is unset, so set it explicitly. `block_binding` works only with adaptive thinking. Keep histories append-only. |
 | Advisor tool | Accepts only the advisors in its compatibility list; Opus 4.8, Opus 4.7, and Sonnet 5 advisors 400. Accepted advisors return encrypted advice. |
 | Refusals | Five `stop_details` categories: `cyber`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms`. Server-side fallback retries only `cyber` and `frontier_llm`. |
