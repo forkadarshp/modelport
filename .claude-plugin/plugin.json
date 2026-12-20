@@ -1,7 +1,7 @@
 {
   "name": "modelport",
   "displayName": "ModelPort",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Upgrade LLM code to newer models (Claude 5.x, GPT-6.x, Gemini 4) without breaking prod. Applies each model's breaking-change fixes, then proves the upgrade with tests and evals.",
   "author": {
     "name": "Kumar Adarsh Pandita",

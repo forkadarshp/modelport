@@ -1,76 +1,38 @@
 # Example Migration Report
 
-## 1) Migration Summary
+Illustrative. Paths, results, and numbers are made up to show the format.
 
-- Model A -> Model B
-- `services/assistant`, `prompts/production`
+## Result
 
-## 2) Scope and Files Changed
+`unverified`: `claude-sonnet-4-5` to `claude-sonnet-5-5`, 3 files. Tests pass;
+no live request yet.
 
-- `services/assistant/client.py`
-- `services/assistant/model_router.py`
-- `prompts/production/system.md`
-- `tests/assistant/test_model_config.py`
+## Fixed
 
-## 3) Existing Work and Remaining Work
+| Where | Change | Why |
+| :---- | :----- | :-- |
+| `agent.py:8` | model ID to `claude-sonnet-5-5` | source retired, requests fail today |
+| `agent.py:9` | `max_tokens` 50 to 4096 | thinking counts toward the cap |
+| `agent.py:10` | removed `temperature` | 400 on the target |
+| `agent.py:11` | removed `budget_tokens`, set effort `low` | 400 on the target |
+| `agent.py:12` | `tool_choice` to `auto`, `strict: true` on the tool | 400 on the target |
+| `agent.py:15` | read blocks by `type` | first block can be thinking |
 
-- Existing: FF route for old/new model
-- Remaining: Production dashboard (latency/tokens)
+## Optional
 
-## 4) Required Compatibility Fixes
+- `system.md`: drop the "think step by step" line; the model already does.
 
-- `client.py`: Model ID -> Model B
-- `client.py`: Deprecated param -> supported param
-- `model_router.py`: Parser guard -> B contract
+## Proof
 
-## 5) Prompt/Agent Behavior Tuning
+- `pytest tests/test_agent.py`: 12 passed
+- `python3 scan.py .`: 0 to fix
 
-- `system.md`: Reduced verbosity
-- `system.md`: Tightened tool description
+## Needs you
 
-## 6) Validation Results
+- Approve one live request (`claude-sonnet-5-5`, under $0.01).
+- Re-check cost per ticket after a day: thinking adds output tokens.
 
-- Unit/Integration: PASS
-- Smoke test: PASS
-- Contract check: PASS
+## Rollback
 
-## 7) Proof Evidence
-
-- `pytest tests/assistant/test_model_config.py` -> PASS
-- Smoke request -> valid contract returned
-- Gap: Canary not run locally
-
-## 8) Risks and Follow-up Recommendations
-
-- Risk: Higher token consumption
-- Rec: 24h metric watch
-- Rec: Keep dual-model fallback
-
-## 9) Rollback Notes
-
-- Toggle `USE_NEW_MODEL=false`
-- Legacy prompts in `prompts/legacy/`
-
-## 10) Benchmark Results (optional)
-
-Requested: yes. Eval set `n=120`. Numbers below are **illustrative**.
-
-```text
-╭──────────────────────┬────────────┬────────────┬────────────╮
-│ metric               │ baseline   │ naive swap │ ModelPort  │
-│                      │ (old/old)  │ (new/old)  │ (new/enh.) │
-├──────────────────────┼────────────┼────────────┼────────────┤
-│  task success        │        82% │        84% │        91% │
-│  output contract     │        93% │        89% │        98% │
-│  tool-call accuracy  │        90% │        83% │        96% │
-│  p95 latency         │       3.9s │       2.4s │       2.6s │
-│  cost / req          │     $0.052 │     $0.047 │     $0.045 │
-│  refusal / halluc.   │       2.8% │       2.1% │       1.4% │
-├──────────────────────┼────────────┼────────────┼────────────┤
-│  composite (50/30/20)│       0.80 │       0.83 │       0.91 │
-╰──────────────────────┴────────────┴────────────┴────────────╯
-```
-
-- Model delta (B−A): +0.03 composite — faster, cheaper, but contract/tool regressions
-- Skill delta (C−B): +0.08 composite — recovers contract + tool accuracy
-- Net (C−A): +0.11 composite
+Restore `agent.py`, then set a model that is still active: the source ID is
+retired and cannot be the fallback.

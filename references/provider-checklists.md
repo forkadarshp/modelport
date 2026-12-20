@@ -1,86 +1,42 @@
-# Provider Checklists
+# Switching Providers
 
-Provider-specific reminders to use during migration.
+Read the target model's guide for IDs, limits, and breaking changes. This page
+covers what moves between providers.
 
-## Anthropic-family migration checklist
+## Field map
 
-- Verify target model ID exists and is active.
-- Check request parameter compatibility for newer model versions.
-- Re-check thinking/reasoning configuration defaults.
-- Re-check prompt and tool guidance if model follows instructions more literally.
-- Verify structured output mode and schema handling.
-- Run at least one streamed and one non-streamed smoke test where relevant.
+| Concept | Anthropic Messages | OpenAI Responses | Gemini `generateContent` |
+| :------ | :----------------- | :--------------- | :----------------------- |
+| System prompt | `system` | `instructions` or `developer` message | `system_instruction` |
+| Output cap | `max_tokens` (required) | `max_output_tokens` | `max_output_tokens` |
+| Reasoning depth | `output_config.effort` | `reasoning.effort` | `thinking_level` |
+| Tool declaration | `tools[].input_schema` | `tools[].parameters` | `function_declarations` |
+| Model asks for a tool | `tool_use` block | `function_call` item | `functionCall` part |
+| You return the result | `tool_result` block, `tool_use_id` | `function_call_output` item, `call_id` | `functionResponse` part |
+| JSON schema output | `output_config.format` | `text.format` | `response_json_schema` |
+| Why it stopped | `stop_reason` | `status`, `incomplete_details` | `finishReason` |
 
-- Check for the breaking changes when targeting Opus 5.5, Sonnet 5.5, or Fable
-  (Haiku 5.5 still accepts forced `tool_choice` and disabled thinking):
-  `thinking: {type: "disabled"}` and `budget_tokens` rejected, forced
-  `tool_choice` (`any`, `tool`) rejected, sampling parameters and assistant
-  prefill rejected, computer use via `computer_toolset_20260801`.
-- On API version `2026-10-21` (new SDK majors), remove `temperature`, `top_p`,
-  and `top_k` for every model.
-- Handle `stop_reason: "refusal"` before reading `content`. Add a fallback where
-  the target guide supports one (not Haiku 5.5).
-- Keep conversations append-only when replaying thinking blocks (preserved
-  thinking).
-- Set `output_config.effort` explicitly. Defaults differ per model.
+Token usage fields differ too: read the SDK's `usage` object, and add thinking
+tokens to cost.
 
-For version-specific changelogs, breaking changes, and quirks, start at
-`references/models/INDEX.md` (e.g. `claude-opus-5-5.md`).
+## Order of work
 
-Reference: [Anthropic model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+1. Put one adapter between callers and the SDK. Callers keep one shape in and
+   out.
+2. Keep the output contract fixed. Change prompts only after it passes.
+3. Re-declare tools and re-check every argument type and required field.
+4. Return each tool result with the ID from its own call, including parallel
+   calls.
+5. Recount tokens with the target's tokenizer. Reset caps and cost budgets.
+6. Re-do prompt caching: rules and minimum sizes differ.
+7. Handle refusals and safety blocks: each provider reports them differently.
 
-## OpenAI-family migration checklist
+## Self-hosted or open-weight targets
 
-- Verify target model and endpoint compatibility.
-- Re-check response format/tool-calling schema expectations.
-- Confirm any reasoning-effort/config fields are valid for target model.
-- Validate JSON mode/structured output behavior if used.
-- Re-check system prompt behavior under new model family.
-- Use the Responses API for tool calling on the newest models.
-- Remove `temperature`, `top_p`, and `logprobs` when reasoning is on.
-- Replace unsupported effort values (`none`, `minimal`) per the target model.
-- Re-check prompt caching parameters (for example `prompt_cache_options.ttl`).
-- GPT-6.2 and later: keep the input prefix unchanged, and put stable
-  instructions in a `developer` message.
-- Check the deprecations page for the source model's shutdown date.
-
-For version-specific changelogs, reasoning effort levels, and migration steps,
-start at `references/models/INDEX.md` (e.g. `gpt-6.md`).
-
-Reference: [OpenAI models](https://developers.openai.com/api/docs/models)
-
-## Gemini-family migration checklist
-
-- Verify target model availability and generation config support.
-- Confirm function-calling/tool schema compatibility.
-- Re-check safety settings and blocked-output behavior.
-- Validate multimodal pathways if image/file inputs are used.
-- Confirm output format consistency against existing parsers.
-- Replace `thinking_budget` with `thinking_level`. Do not send both.
-- Gemini 4: remove explicit context caching and set `thinking_level`.
-- Check whether the source model is already rerouted by the provider.
-- Gemini 3.5 Flash and later, all Gemini 4: remove `temperature`, `top_p`,
-  `top_k`, and `candidate_count` (out-of-range values return 400).
-- Gemini 3.6 Flash and later: remove prefilled model turns.
-- Re-check function-calling response shape and thought-signature handling.
-
-For version-specific steps, start at `references/models/INDEX.md` (e.g.
-`gemini-4.md`).
-
-Reference: [Gemini model versions](https://ai.google.dev/gemini-api/docs/models)
-
-## Self-hosted or open-weight model migration checklist
-
-- Verify context window, tokenizer, and stop-sequence behavior.
-- Re-tune prompts that relied on vendor-specific instruction behavior.
-- Re-check latency and throughput under expected load.
-- Validate deterministic mode, seed behavior, and sampling controls.
-- Re-test tool-calling compatibility if using adapter layers.
-
-## Cross-provider migration checklist
-
-- Normalize output contracts first (shape/schema), then style.
-- Keep parser contracts strict and provider wrappers isolated.
-- Avoid provider-specific prompt hacks in shared templates.
-- Add compatibility adapters rather than scattering conditionals everywhere.
-- Keep dual-run shadow mode for critical workloads before cutover.
+- Check context window, chat template, stop sequences, and tokenizer.
+- Test tool calling through the serving layer, not the model card.
+- Re-tune prompts that relied on vendor-specific behavior.
+- Measure latency and throughput under real load.
+- For every provider check the deprecations page: [Anthropic](https://platform.claude.com/docs/en/about-claude/model-deprecations),
+  [OpenAI](https://developers.openai.com/api/docs/deprecations),
+  [Google](https://ai.google.dev/gemini-api/docs/deprecations).

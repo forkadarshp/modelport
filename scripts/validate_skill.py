@@ -14,14 +14,11 @@ ALLOWED_FRONTMATTER_KEYS = {"name", "description"}
 REQUIRED_PATHS = [
     "SKILL.md",
     "agents/openai.yaml",
-    "references/migration-playbook.md",
+    "scripts/scan.py",
     "references/migration-patterns.md",
-    "references/prompt-template-research.md",
     "references/provider-checklists.md",
-    "references/validation-proof.md",
     "references/benchmarking.md",
     "references/breaking-changes.md",
-    "references/output-style.md",
     "templates/migration-starter-prompt.md",
     "examples/example-prompts.md",
     "examples/example-output.md",
@@ -97,15 +94,8 @@ def validate_skill(root: Path) -> None:
     output_example = (root / "examples/example-output.md").read_text(
         encoding="utf-8"
     )
-    for heading in (
-        "Migration Summary",
-        "Existing Work and Remaining Work",
-        "Required Compatibility Fixes",
-        "Validation Results",
-        "Proof Evidence",
-        "Rollback Notes",
-    ):
-        if heading not in output_example:
+    for heading in ("Result", "Fixed", "Proof", "Needs you", "Rollback"):
+        if f"\n## {heading}\n" not in output_example:
             fail(f"Example output missing section: {heading}")
 
 

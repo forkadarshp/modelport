@@ -25,6 +25,8 @@ jobs:
         uses: DavidAnson/markdownlint-cli2-action@db43aef879112c3119a410d69f66701e0d530809 # v17
         with:
           globs: "**/*.md"
+      - name: Test scanner
+        run: python3 -m unittest discover -s scripts -v
       - name: Test benchmark harness
         working-directory: harness
         run: python3 -m unittest discover -s tests -v

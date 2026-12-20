@@ -97,5 +97,5 @@ Dates are for each provider's own API. Cloud platforms set their own.
 ## Where to go next
 
 - Model-specific steps: `models/INDEX.md`.
-- Rollout and rollback: `migration-playbook.md`, `migration-patterns.md`.
-- Proving it worked: `validation-proof.md`, `benchmarking.md`.
+- Rollout and rollback: `migration-patterns.md`.
+- Measuring before and after: `benchmarking.md`.

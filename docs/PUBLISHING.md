@@ -39,6 +39,9 @@ Avoid version-specific topics (for example a model ID). They go stale. The one
 exception is `gpt-6`, a family name people search for: replace it when the next
 family ships.
 
+README demo: regenerate after changing the scanner or `examples/demo-app`
+with `python3 assets/make_demo.py`.
+
 Social preview: upload `assets/social-preview.png` under Settings, Social
 preview. GitHub does not accept this through the API. Regenerate the PNG after
 editing the SVG:
@@ -78,6 +81,7 @@ Version history:
 - `v0.2.0`: current-generation guides (Claude 5.x, GPT-6, Gemini 3.8), model
   index, breaking-changes lookup, freshness automation, harness fixes for
   current Claude models.
+- `v0.4.0`: offline scanner, condensed skill and guides, demo README.
 - `v0.3.0`: Claude Fable 5.2, GPT-6.x, and Gemini 4 guides, retired-model
   table, Claude API version `2026-10-21` changes.
 - `v1.0.0`: stable workflow validated on real migrations (case studies).

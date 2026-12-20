@@ -1,7 +1,6 @@
 # Model Guide Index
 
-Registry of dedicated model guides. Read this first: find the source and
-target model, open the guide, then follow its upgrade path.
+Find the source and target, open the target guide, follow the upgrade path.
 
 Status values: **current** (default target), **active** (still served, not the
 default target), **legacy** (superseded guide kept for layered upgrades).
@@ -33,8 +32,8 @@ guide. Only the target's model ID goes into the code.
 | Fable 5.1 | `claude-fable-5-2` | `claude-fable-5-2.md` |
 | Fable 5 | `claude-fable-5-2` | `claude-fable-5-1.md`, then `claude-fable-5-2.md` |
 
-Switching from another provider: the cross-provider section of
-`references/provider-checklists.md`, then the target guide's required changes.
+Switching from another provider: `references/provider-checklists.md`, then the
+target guide's required changes.
 
 Default target when the user says "latest Claude model" and names no tier:
 `claude-opus-5-5`.
@@ -74,26 +73,14 @@ Default target when the user says "latest Gemini model" and names no tier:
 ## Not covered
 
 No dedicated guide: other providers, open-weight models, older Gemini
-releases. Use `../provider-checklists.md`, then research (see "Freshness"
+releases. Use `../provider-checklists.md`, then research (see "Sources"
 below).
 
-## Freshness
+## Sources
 
-Every current guide carries a `Last verified:` date and a `Source:` line. Model facts
-(IDs, prices, defaults, deprecations) change faster than guides do.
-
-- Guide verified within 30 days of today: trust it, still smoke test.
-- Older than 30 days, or the target model is missing from this index: fetch
-  the provider's official migration page before editing. Record the page and
-  date in the migration report.
-- Facts from secondary sources are marked as such in the guide. Confirm them
-  on the provider page before quoting prices or dates to the user.
-- Maintainers working in this repo update `Last verified:` and this index
-  after a refresh. During a user migration, never edit skill files.
-
-All three vendors serve docs as markdown, which is cheaper to read than the
-HTML page: append `.md` to Anthropic and OpenAI doc URLs, `.md.txt` to Google
-ones.
+A guide verified within 30 days can be trusted (still smoke test). Otherwise,
+or for a model missing here, read the provider's page first. Docs are markdown
+too: append `.md` (Anthropic, OpenAI) or `.md.txt` (Google).
 
 Official sources:
 
