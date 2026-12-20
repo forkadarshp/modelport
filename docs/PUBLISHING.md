@@ -40,7 +40,9 @@ exception is `gpt-6`, a family name people search for: replace it when the next
 family ships.
 
 README demo: regenerate after changing the scanner or `examples/demo-app`
-with `python3 assets/make_demo.py`.
+with `python3 assets/make_demo.py`. It draws the hero and flow SVGs too and
+needs [DINish](https://fontsource.org/fonts/dinish) and
+[Commit Mono](https://fontsource.org/fonts/commit-mono) installed as TTF.
 
 Social preview: upload `assets/social-preview.png` under Settings, Social
 preview. GitHub does not accept this through the API. Regenerate the PNG after

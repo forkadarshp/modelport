@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Render assets/demo.gif from real scanner output on examples/demo-app, before and after a fix.
+"""Render the README art: demo.gif from real scanner output, plus the hero and flow SVGs.
 
-Usage: python3 assets/make_demo.py   (needs rsvg-convert and ImageMagick)
+Usage: python3 assets/make_demo.py   (needs rsvg-convert, ImageMagick, DINish and Commit Mono)
 """
 
 import difflib
 import html
+import os
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO = ROOT / "examples" / "demo-app"
-WHITE, MUTED, RED, GREEN, AMBER = "#fafafa", "#a1a1aa", "#f43f5e", "#10b981", "#f59e0b"
+SANS, MONO = "DINish", "CommitMono"
+THEMES = {"light": ("#ffffff", "#1f2328", "#59636e", "#cf222e", "#1a7f37", "#d1d9e0"),
+          "dark": ("#0d1117", "#e6edf3", "#9198a1", "#ff7b72", "#3fb950", "#3d444d")}
+PAPER, WHITE, MUTED, RED, GREEN, _ = THEMES["dark"]
+AMBER = "#d29922"
+MOVES = [("claude-sonnet-4-5", "claude-sonnet-5-5"), ("gpt-5", "gpt-6.2-sol"),
+         ("gemini-2.5-flash", "gemini-3.5-flash-lite")]
+STEPS = [("Scan", "every model ID", "and risky setting"), ("Decide", "scope, target,", "rollout"),
+         ("Fix", "breakage first,", "tuning listed"), ("Prove", "tests + one", "live request"),
+         ("Report", "no proof?", "says unverified")]
 PROMPT = "❯ migrate this app to the latest models"
 FIXES = [
     ("agent.py", 'model="claude-sonnet-4-5"', 'model="claude-sonnet-5-5"'),
@@ -76,27 +86,63 @@ def screens(app: Path):
                    ("  Rollback: restore 3 files (old Claude ID is retired).", MUTED)], 500
 
 
-def svg(lines) -> str:
-    text = "".join(
-        f'<text x="24" y="{70 + 22 * i}" fill="{color}" xml:space="preserve">{html.escape(line)}</text>'
-        for i, (line, color) in enumerate(lines))
-    dots = "".join(f'<circle cx="{24 + 20 * i}" cy="20" r="6" fill="{c}"/>'
-                   for i, c in enumerate((RED, AMBER, GREEN)))
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" '
-            'font-family="Menlo, DejaVu Sans Mono, monospace" font-size="14">'
-            f'<rect width="920" height="460" fill="#09090b"/>{dots}'
-            f'<text x="896" y="25" fill="{MUTED}" text-anchor="end">example run on examples/demo-app</text>'
-            f"{text}</svg>")
+def label(x: int, y: int, size: int, color: str, content: str, face: str = SANS, weight: int = 400) -> str:
+    return (f'<text x="{x}" y="{y}" font-family="{face}" font-size="{size}" font-weight="{weight}" '
+            f'fill="{color}" xml:space="preserve">{html.escape(content)}</text>')
+
+
+def canvas(width: int, height: int, paper: str, body: str) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'
+            f'<rect width="{width}" height="{height}" fill="{paper}"/>{body}</svg>')
+
+
+def terminal(lines) -> str:
+    body = "".join(label(24, 70 + 22 * i, 14, color, line, MONO) for i, (line, color) in enumerate(lines))
+    note = label(24, 30, 13, MUTED, "example run on examples/demo-app", MONO)
+    return canvas(920, 460, PAPER, note + body)
+
+
+def hero(paper: str, ink: str, muted: str, old: str, new: str, rule: str) -> str:
+    body = label(0, 92, 96, ink, "ModelPort", weight=700)
+    for row, (was, now) in enumerate(MOVES):
+        y = 160 + 42 * row
+        body += label(0, y, 26, old, f"- {was}", MONO) + label(340, y, 26, new, f"+ {now}", MONO)
+    return canvas(840, 260, paper, body)
+
+
+def flow(paper: str, ink: str, muted: str, old: str, new: str, rule: str) -> str:
+    body = f'<path d="M7 14H679" stroke="{rule}" stroke-width="2"/>'
+    for i, (name, first, second) in enumerate(STEPS):
+        x = 168 * i
+        body += (f'<circle cx="{x + 7}" cy="14" r="7" fill="{ink}"/>' + label(x, 64, 28, ink, name, weight=700)
+                 + label(x, 98, 20, muted, first) + label(x, 124, 20, muted, second))
+    return canvas(840, 136, paper, body)
+
+
+def render(source: str, out: Path, kind: str) -> None:
+    subprocess.run(["rsvg-convert", "-f", kind, "-o", str(out)], input=source, text=True, check=True,
+                   env={**os.environ, "PANGOCAIRO_BACKEND": "fontconfig"})
+
+
+def require_fonts() -> None:
+    """A missing face would silently fall back and overwrite the committed art."""
+    have = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, check=True).stdout
+    missing = [face for face in (SANS, MONO) if face not in have]
+    if missing:
+        sys.exit(f"install {', '.join(missing)} first (see docs/PUBLISHING.md)")
 
 
 def main() -> None:
+    require_fonts()
+    for theme, colors in THEMES.items():
+        for name, draw in (("hero", hero), ("flow", flow)):
+            render(draw(*colors), ROOT / "assets" / f"{name}-{theme}.svg", "svg")
     with tempfile.TemporaryDirectory() as tmp:
         folder, args = Path(tmp), []
         for i, (lines, delay) in enumerate(screens(fixed_app(folder))):
-            (folder / f"{i}.svg").write_text(svg(lines))
-            png = str(folder / f"{i}.png")
-            subprocess.run(["rsvg-convert", str(folder / f"{i}.svg"), "-o", png], check=True)
-            args += ["-delay", str(delay), png]
+            png = folder / f"{i}.png"
+            render(terminal(lines), png, "png")
+            args += ["-delay", str(delay), str(png)]
         subprocess.run(["magick", *args, "-loop", "0", "-layers", "OptimizePlus",
                         str(ROOT / "assets" / "demo.gif")], check=True)
         for keep in sys.argv[1:]:

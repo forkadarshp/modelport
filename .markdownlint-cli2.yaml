@@ -1,4 +1,4 @@
 config:
   MD013: false
   MD033:
-    allowed_elements: [details, summary, sub]
+    allowed_elements: [details, summary, sub, picture, source, img]
