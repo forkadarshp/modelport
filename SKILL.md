@@ -100,7 +100,7 @@ Classify every hit:
 Label each change **required** (prevents breakage) or **optional** (tuning).
 Apply required ones. List optional ones unless the user asked for tuning.
 
-Multi-file change or provider switch: show the plan first.
+Provider switch: show the plan and wait for a yes. Otherwise state the plan and continue.
 
 ## 5. Change
 
