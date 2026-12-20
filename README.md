@@ -1,9 +1,8 @@
-# ModelPort
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" alt="ModelPort: swaps retired Claude, GPT and Gemini model IDs for current ones" width="840"></picture>
 
 [![CI](https://github.com/forkadarshp/modelport/actions/workflows/ci.yml/badge.svg)](https://github.com/forkadarshp/modelport/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-59636e)](LICENSE)
 [![skills.sh](https://skills.sh/b/forkadarshp/modelport)](https://skills.sh/forkadarshp/modelport)
-[![Models](https://img.shields.io/badge/Claude_5.x_·_GPT--6.x_·_Gemini_4-guides-blue)](#supported-models)
 
 **Move your app to a new LLM without breaking it.**
 An LLM model migration agent skill for Claude Code, Codex, and Cursor.
@@ -36,10 +35,10 @@ replies cut off: thinking now counts toward max_tokens
 
 ## How it works
 
-![Scan, decide, fix, prove, report](assets/flow.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg"><img src="assets/flow-light.svg" alt="Scan, decide, fix, prove, report" width="840"></picture>
 
-| 💸 Asks before paid calls | 🔒 Never commits or deploys unasked | ✅ No live proof, no "complete" |
-| :-: | :-: | :-: |
+Asks before paid calls. Never commits or deploys unasked. Without a live
+request it reports **unverified**.
 
 ## Scan without an agent
 
@@ -54,9 +53,9 @@ python3 modelport/scripts/scan.py path/to/your/repo
 
 | Provider | Dedicated guides |
 | :------- | :--------------- |
-| Anthropic | Claude Fable 5.2 · Opus 5.5 · Sonnet 5.5 · Haiku 5.5 |
-| OpenAI | GPT-6.3 Astra · 6.2 Sol · 6.1 Terra · 6 Luna |
-| Google | Gemini 4 Carbon · Neon · Helium · Hydrogen · 3.8 Flash |
+| Anthropic | Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 |
+| OpenAI | GPT-6.3 Astra, 6.2 Sol, 6.1 Terra, 6 Luna |
+| Google | Gemini 4 Carbon, Neon, Helium, Hydrogen, 3.8 Flash |
 
 [Upgrade paths](references/models/INDEX.md), older models included. Other
 targets: [field map](references/provider-checklists.md) plus their docs.
