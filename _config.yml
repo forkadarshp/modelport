@@ -113,6 +113,8 @@ exclude:
   - scripts/
   - templates/
   - agents/
+  - assets/make_demo.py
+  - examples/demo-app/
   - docs/PUBLISHING.md
   - CODE_OF_CONDUCT.md
   - SECURITY.md

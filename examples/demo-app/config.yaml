@@ -1,0 +1,3 @@
+llm:
+  model: gemini-2.5-flash
+  thinking_budget: 2048
