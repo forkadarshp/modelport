@@ -5,7 +5,11 @@ Model ID: `claude-opus-4-8`
 Pricing: $5 / $25 per million input / output tokens (unchanged from 4.7)
 Status: legacy. Superseded by `claude-opus-5-5.md`. Still the required layer
 when upgrading from Opus 4.7 or older.
+Layering: apply the steps here, but take the model ID from the target guide.
 Last verified: legacy, written at the Opus 4.8 launch (May 2026)
+
+Fast mode on Opus 4.8 was removed 2026-11-30: `speed: "fast"` now errors.
+Ignore the fast mode notes below.
 
 ## Changelog (vs Opus 4.7)
 
@@ -38,7 +42,7 @@ Drop-in upgrade. No breaking API changes.
 
 | Step | Action |
 | :--- | :----- |
-| Model ID | Change to `claude-opus-4-8` |
+| Model ID | Change to the target guide's ID |
 | Effort settings | Re-baseline — token allocation recalibrated |
 | Mid-task instructions | Optional — new capability, no action needed |
 | Fast mode | Optional — available if latency is a priority |
@@ -81,9 +85,9 @@ After applying these, proceed with the 4.7 → 4.8 migration above.
 
 | Version | Model ID | Status |
 | :------ | :------- | :----- |
-| Opus 4.8 | `claude-opus-4-8` | Current (GA) |
+| Opus 4.8 | `claude-opus-4-8` | Active |
 | Opus 4.7 | `claude-opus-4-7` | Active |
 | Opus 4.6 | `claude-opus-4-6` | Active |
-| Opus 4.5 | `claude-opus-4-5` | Active |
-| Opus 4.1 | `claude-opus-4-1` | Active |
-| Opus 4 | `claude-opus-4-20250514` | Deprecated soon |
+| Opus 4.5 | `claude-opus-4-5` | Deprecated, retires 2027-01-22 |
+| Opus 4.1 | `claude-opus-4-1` | Retired |
+| Opus 4 | `claude-opus-4-20250514` | Retired |

@@ -4,6 +4,7 @@ Released: February 5, 2026
 Model ID: `claude-opus-4-6`
 Pricing: $5 / $25 per million input / output tokens
 Status: legacy. Superseded by `claude-opus-4-8.md` and `claude-opus-5-5.md`.
+Layering: apply the steps here, but take the model ID from the target guide.
 Last verified: legacy, written at the Opus 4.6 launch (February 2026)
 
 ## Key features
@@ -46,7 +47,7 @@ All of the above, plus:
 
 - Re-check prompt templates — Opus 4.6 follows instructions more literally.
 - Verify tool schemas — stricter validation on tool definitions.
-- Update model ID from `claude-opus-4-*` to `claude-opus-4-6`.
+- Take the model ID from the target guide.
 
 ## Quirks and best practices
 
@@ -74,7 +75,7 @@ All of the above, plus:
 
 | Version | Model ID | Status |
 | :------ | :------- | :----- |
-| Opus 4.8 | `claude-opus-4-8` | Current (GA) |
+| Opus 4.8 | `claude-opus-4-8` | Active |
 | Opus 4.7 | `claude-opus-4-7` | Active |
 | Opus 4.6 | `claude-opus-4-6` | Active |
-| Opus 4.5 | `claude-opus-4-5` | Active |
+| Opus 4.5 | `claude-opus-4-5` | Deprecated, retires 2027-01-22 |

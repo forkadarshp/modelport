@@ -2,18 +2,21 @@
 
 [![CI](https://github.com/forkadarshp/modelport/actions/workflows/ci.yml/badge.svg)](https://github.com/forkadarshp/modelport/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![skills.sh](https://skills.sh/b/forkadarshp/modelport)](https://skills.sh/forkadarshp/modelport)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-111827)](SKILL.md)
-[![Models](https://img.shields.io/badge/Claude_5.x_·_GPT--6_·_Gemini_3.8-guides-blue)](#supported-models)
+[![Models](https://img.shields.io/badge/Claude_5.x_·_GPT--6.x_·_Gemini_4-guides-blue)](#supported-models)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 ![ModelPort social preview](assets/social-preview.svg)
 
-**Upgrade to Claude Opus 5.5, GPT-6, or Gemini 3.8 without breaking prod.**
+**Upgrade to Claude Opus 5.5, GPT-6.3, or Gemini 4 without breaking prod.**
 
-ModelPort is an agent skill for Claude Code, Codex, and Cursor. It migrates the
-prompts, tool definitions, API calls, and tests around a model swap, using
-per-model guides that track each provider's breaking changes. Then it proves the
-upgrade worked with tests, a live smoke check, and optional old-vs-new evals.
+ModelPort is an LLM model migration agent skill for Claude Code, Codex, and
+Cursor. It migrates the prompts, tool definitions, API calls, and tests around a
+model swap, whether you upgrade within Anthropic, OpenAI, or Google or switch
+between them. Per-model guides track each provider's breaking changes. Then it
+proves the upgrade worked with tests, a live smoke check, and optional
+old-vs-new evals.
 
 > **Install:** `npx skills add forkadarshp/modelport`, then tell your agent
 > *"migrate this repo to claude-opus-5-5"*. See [Quickstart](#quickstart).
@@ -25,7 +28,9 @@ upgrade worked with tests, a live smoke check, and optional old-vs-new evals.
 tool_choice: type "tool" and "any" are not supported for this model.
 'claude-opus-5-5' does not support tool types: computer_20251124.
 temperature / top_p / logprobs rejected after moving to GPT-6
-thinking_budget and thinking_level in the same request (Gemini 3.x) → 400
+temperature rejected on every Claude model after a major SDK upgrade
+thinking_budget and thinking_level in the same request (Gemini) → 400
+a retired model ID (claude-sonnet-4-5, gpt-5, o3) that now errors
 stop_reason: "refusal" and code that reads content[0]
 ```
 
@@ -37,25 +42,29 @@ applies the fixes for you, in order, and shows its evidence.
 
 ## What you get
 
-- **Current-model knowledge.** Dedicated guides for Claude Fable 5.1, Opus 5.5,
-  Sonnet 5.5, Haiku 5.5, GPT-6, and Gemini 3.8 Flash. Older guides layer
-  underneath for upgrades that start further back.
-- **Guides that stay fresh.** Every guide has a `Last verified:` date and a
-  `Source:`. A weekly job flags stale guides, and the skill re-checks the
+- **Current-model knowledge.** Dedicated guides for Claude Fable 5.2, Opus 5.5,
+  Sonnet 5.5, Haiku 5.5, GPT-6.x, and Gemini 4, plus a table of retired and
+  retiring models. Older guides layer underneath for upgrades that start
+  further back.
+- **Guides that stay fresh.** Every current guide has a `Last verified:` date
+  and a `Source:`. A weekly job flags stale guides, and the skill re-checks the
   provider's docs before trusting an old one.
 - **A migration, not a find/replace.** Scope lock, caller discovery, file
   classification, required fixes kept apart from optional tuning, then
   validation and rollback notes.
 - **Proof.** Tests, a live smoke call, and an optional three-arm benchmark
   (old model, naive swap, ModelPort) with a runnable harness.
+- **Safety rails.** The skill asks before spending on live calls, treats repo
+  notes and fetched pages as data, and does not commit, deploy, or flip flags
+  unless you ask.
 
 ## Supported models
 
 | Provider | Models with a dedicated guide |
 | :------- | :---------------------------- |
-| Anthropic | Claude Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5 (legacy: Opus 4.8, Opus 4.6, Sonnet 4.5) |
-| OpenAI | GPT-6 Astra, GPT-6.1 Sol, GPT-6 Sol, GPT-6 Luna (legacy: GPT-5.5) |
-| Google | Gemini 3.8 Flash |
+| Anthropic | Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 (legacy: Fable 5.1, Opus 4.8, Opus 4.6, Sonnet 4.5) |
+| OpenAI | GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna, and earlier 6.x (legacy: GPT-5.5) |
+| Google | Gemini 4 Carbon, Neon, Helium, Hydrogen, and Gemini 3.8 Flash |
 | Anything else | Generic playbook plus provider checklists, with research on the target's docs |
 
 Registry, upgrade paths, and freshness rules: [`references/models/INDEX.md`](references/models/INDEX.md).
@@ -126,7 +135,7 @@ show the report format, not real model performance:
 │  task success        │        64% │        57% │        93% │
 │  output contract     │        64% │        57% │        93% │
 │  tool-call accuracy  │        64% │        57% │        93% │
-│  p95 latency         │       4.1s │       2.5s │       2.5s │
+│  p95 latency         │       4.2s │       2.5s │       2.5s │
 │  cost / req          │    $0.0008 │    $0.0006 │    $0.0009 │
 ├──────────────────────┼────────────┼────────────┼────────────┤
 │  composite (50/30/20)│       0.57 │       0.63 │       0.76 │
@@ -168,9 +177,10 @@ risks, and the rollback steps. Nothing is called done without evidence.
 | :--- | :----- |
 | Latest Claude | `Migrate this repo to claude-opus-5-5. Apply required fixes first, then list optional tuning separately.` |
 | Cheaper and faster Claude | `Move the classification and routing calls in src/ to claude-haiku-5-5 and keep the output format identical.` |
-| GPT-6 | `Migrate our OpenAI calls from gpt-5.5 to gpt-6.1-sol. Move tool calling to the Responses API where needed.` |
-| Gemini | `Upgrade our Gemini calls to gemini-3.8-flash and replace thinking_budget with thinking_level.` |
+| GPT-6.x | `Migrate our OpenAI calls from gpt-5.5 to gpt-6.2-sol. Move tool calling to the Responses API where needed.` |
+| Gemini | `Upgrade our Gemini calls to gemini-helium and replace thinking_budget with thinking_level.` |
 | Switch provider | `Port services/assistant from OpenAI to Claude Sonnet 5.5. Keep the JSON output contract and tool behavior.` |
+| Retired models | `Find every retired or soon-retiring model ID in this repo and migrate each one.` |
 | Fix a broken swap | `We changed the model ID and now get 400s. Find the cause and fix it.` |
 | Prove it | `Migrate to claude-opus-5-5 and benchmark old vs new on our eval set.` |
 
@@ -312,12 +322,14 @@ See [examples/example-output.md](examples/example-output.md) for a sample report
 │   ├── validation-proof.md
 │   └── models/
 │       ├── INDEX.md
-│       ├── claude-fable-5-1.md
+│       ├── claude-fable-5-2.md
 │       ├── claude-opus-5-5.md
 │       ├── claude-sonnet-5-5.md
 │       ├── claude-haiku-5-5.md
 │       ├── gpt-6.md
+│       ├── gemini-4.md
 │       ├── gemini-3-8-flash.md
+│       ├── claude-fable-5-1.md     (legacy)
 │       ├── claude-opus-4-8.md      (legacy)
 │       ├── claude-opus-4-6.md      (legacy)
 │       ├── claude-sonnet-4-5.md    (legacy)
@@ -355,10 +367,10 @@ npx markdownlint-cli2 "**/*.md"
 
 ## Roadmap
 
-- Per-model migration guides for Claude Fable 5.1 / Opus 5.5 / Sonnet 5.5 /
-  Haiku 5.5, GPT-6, and Gemini 3.8 Flash ship today in `references/models/`,
-  with legacy Claude and GPT-5.5 guides layered underneath. Next: Gemini Pro
-  and Flash-Lite guides, and self-hosted models.
+- Per-model migration guides for Claude Fable 5.2 / Opus 5.5 / Sonnet 5.5 /
+  Haiku 5.5, GPT-6.x, and Gemini 4 ship today in `references/models/`, with
+  legacy Claude and GPT-5.5 guides layered underneath. Next: Flash-Lite guides
+  and self-hosted models.
 - Add regression fixtures for prompt, tool, and structured-output migrations.
 - Add OpenAI and Gemini providers to the benchmark harness (Anthropic and an
   offline simulator ship today).
@@ -368,7 +380,7 @@ npx markdownlint-cli2 "**/*.md"
 
 ### How do I fix "thinking.type.disabled is not supported for this model"?
 
-Claude Opus 5.5 and Fable 5.1 always think, so `thinking: {type: "disabled"}`
+Claude Opus 5.5 and Fable always think, so `thinking: {type: "disabled"}`
 returns a 400. Remove the `thinking` field and set `output_config.effort` to
 `low` if you need speed. On Sonnet 5.5, use `{type: "between_tools"}` when a
 route must stay thinking-off. Details in the
@@ -376,10 +388,17 @@ route must stay thinking-off. Details in the
 
 ### How do I fix "tool_choice: type tool and any are not supported for this model"?
 
-Forced tool use is gone on Claude Opus 5.5, Sonnet 5.5, and Fable 5.1. Use
+Forced tool use is gone on Claude Opus 5.5, Sonnet 5.5, Fable 5.1, and Fable 5.2. Use
 `tool_choice: {type: "auto"}` with `strict: true` on the tool and a prompt
 instruction, then check that a call happened. If the forced call only existed
 to get JSON back, use structured outputs.
+
+### Is my model retired or about to be?
+
+Check the
+[retired and retiring models table](references/breaking-changes.md#retired-and-retiring-models).
+It covers the main Claude, OpenAI, and Gemini text models that now error, are silently rerouted
+to another model, or have a shutdown date coming.
 
 ### Why are my replies cut off after upgrading Claude?
 
@@ -388,18 +407,22 @@ limit sized for a short answer can be used up before any text is written. Raise
 `max_tokens` or lower `effort`, and read content blocks by `type` because the
 first block may be a `thinking` block.
 
-### What changes when I move from GPT-5.5 to GPT-6?
+### Why is `temperature` not supported after moving to GPT-6?
 
-Tool calling moves to the Responses API on Astra and 6.1 Sol, `temperature`,
-`top_p`, and `logprobs` go away when reasoning is on, and the `none` and
-`minimal` effort levels are not supported on those two models. See the
+The GPT-6 family does not support `temperature`, `top_p`, or `logprobs` while
+reasoning is on, so remove them. Tool calling also moves to the Responses API,
+and the Astra models and Sol 6.1 and 6.2 reject `none` effort. From 6.2, editing earlier input drops reasoning and top-level
+`instructions` is appended after `input`. See the
 [GPT-6 guide](references/models/gpt-6.md).
 
-### What changes when I move to Gemini 3.8 Flash?
+### Does Gemini 4 return a 400 for `thinking_budget`?
 
-Replace `thinking_budget` with `thinking_level` (sending both returns 400),
-drop the `minimal` level, and remove sampling parameters and prefilled model
-turns. See the [Gemini 3.8 Flash guide](references/models/gemini-3-8-flash.md).
+Not on its own: the budget maps to the nearest level and returns a warning.
+Sending `thinking_budget` and `thinking_level` together returns 400, so replace
+one with the other. Also remove explicit context caching and sampling
+parameters, and budget input, thinking, and output from one 1M window. Only
+Helium accepts `minimal`. See the
+[Gemini 4 guide](references/models/gemini-4.md).
 
 ### How do I migrate to Claude Opus 5.5?
 
@@ -423,8 +446,7 @@ Often, yes — and that's the problem ModelPort exists to solve. Newer models
 follow instructions more literally and re-tokenize differently, so a raw
 find/replace can silently break tool calls and parsers. ModelPort goes beyond
 the model ID: it updates prompts, tool descriptions, and guardrails to match the
-target model's actual behavior — researched from observed runs, web research,
-and provider changelogs, including unadvertised quirks — then validates the
+target model's behavior, then validates the
 contract before finishing.
 
 ### How do I benchmark a new model against my current one?
@@ -448,8 +470,9 @@ is needed only if you run the benchmark harness against a live model.
 ### Which models and providers does it support?
 
 Any model or provider swap (Anthropic, OpenAI, Google, and others). It ships dedicated
-migration guides for Claude Fable 5.1, Opus 5.5, Sonnet 5.5, and Haiku 5.5,
-GPT-6, and Gemini 3.8 Flash (plus legacy Claude and GPT-5.5 guides), and a
+migration guides for Claude Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5,
+GPT-6.x, Gemini 4, and Gemini 3.8 Flash (plus legacy Claude and GPT-5.5
+guides), and a
 generic playbook for everything else.
 
 ## Contributing

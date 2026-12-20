@@ -6,8 +6,11 @@ only that edited code compiles.
 
 ## Proof Standard
 
-A migration is not complete until the agent can show evidence from at least one
-of these surfaces, or state why the evidence could not be collected:
+A migration is complete only with a live request per target route that succeeds
+and reports the target in the response `model` field. Tests that mock the
+provider client do not count. Without that request, report `unverified`, not
+`complete`. Ask before spending on live calls and redact secrets from captured
+output. Supporting evidence:
 
 - Unit or integration test output for touched code.
 - Runtime smoke request against the destination model or provider.

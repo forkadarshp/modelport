@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 
@@ -52,6 +54,8 @@ def parse_simple_frontmatter(text: str) -> dict[str, str]:
         value = value.strip()
         if key in data:
             fail(f"Duplicate frontmatter key: {key}")
+        if ": " in value and not value.startswith(('"', "'")):
+            fail(f"Frontmatter {key}: quote the value, ': ' breaks YAML")
         data[key] = value
     return data
 
@@ -82,6 +86,8 @@ def validate_skill(root: Path) -> None:
     description = frontmatter["description"].strip('"')
     if len(description) < 80:
         fail("Skill description is too short to trigger reliably")
+    if len(description) > 1024:
+        fail("Skill description exceeds 1024 characters")
 
     openai_yaml = (root / "agents/openai.yaml").read_text(encoding="utf-8")
     for expected in ("display_name:", "short_description:", "default_prompt:"):
@@ -131,6 +137,13 @@ def validate_model_guides(root: Path) -> None:
             )
 
         is_legacy = value.startswith("legacy")
+        if not is_legacy:
+            try:
+                checked = date.fromisoformat(value[:10])
+            except ValueError:
+                fail(f"{guide.name}: 'Last verified:' is not a real date")
+            if checked > date.today() + timedelta(days=1):
+                fail(f"{guide.name}: 'Last verified:' is in the future")
         if not is_legacy and not re.search(r"^Source: ", head, re.MULTILINE):
             fail(f"{guide.name}: current guide needs a 'Source:' line")
         if is_legacy and not re.search(r"^Status: legacy", head, re.MULTILINE):
@@ -140,12 +153,29 @@ def validate_model_guides(root: Path) -> None:
             fail(f"{guide.name}: not listed in references/models/INDEX.md")
 
 
+def validate_references(root: Path) -> None:
+    for doc in [root / "SKILL.md", *sorted(root.glob("references/**/*.md"))]:
+        text = doc.read_text(encoding="utf-8")
+        linked = [doc.parent / t for t in re.findall(r"\]\((?!https?:|mailto:|#)([^)#\s]+)", text)]
+        named = re.findall(r"`((?:references|templates|examples|scripts|agents)/[\w./-]+\.\w+)`", text)
+        for target in linked + [root / t for t in named]:
+            if not target.exists():
+                fail(f"{doc.name}: points at missing file {target.name}")
+
+    for manifest in sorted(root.glob(".claude-plugin/*.json")):
+        try:
+            json.loads(manifest.read_text(encoding="utf-8"))
+        except ValueError:
+            fail(f"{manifest.name}: invalid JSON")
+
+
 def main() -> None:
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
     if not root.is_dir():
         fail(f"Not a directory: {root}")
     validate_skill(root)
     validate_model_guides(root)
+    validate_references(root)
     print("Skill package is valid.")
 
 

@@ -12,6 +12,10 @@ A migration changes two things at once: the model *and* the system around it
 (prompts, tool specs, params). To attribute gains correctly, measure three
 configurations on the **same input set and same metrics**:
 
+Source model retired or rerouted: there is no Arm A, so report B against C
+only. If Arm A's response `model` is not the source, stop. State the call count
+and upper-bound cost and get a yes before running any arm.
+
 | Arm | Config | Isolates |
 | :-- | :----- | :------- |
 | A — baseline | old model + old prompts/system | starting point |
@@ -25,8 +29,8 @@ would have produced. C − B is the migration work's contribution.
 
 The phase pipeline produces the arms for free — capture at the boundaries:
 
-- **Arm A** — Phase 0, *before any edit*. Once the repo is touched, the baseline
-  is gone. If not captured here, it cannot be reconstructed.
+- **Arm A** — Phase 0, *before any edit*. Rebuilding it later means checking out
+  the old code and prompts.
 - **Arm B** — Phase 4, after runtime/API compatibility edits (step 1) but
   *before* prompt/agent tuning (step 2). At this point it is new model + old
   prompts.
@@ -67,7 +71,12 @@ the per-dimension rows behind it.
 
 - Same eval set, same cases, same order across all three arms.
 - Fix sampling: identical effort/decoding settings per arm where the API allows;
-  note any forced differences (e.g. removed `temperature` on Opus 4.7+).
+  note any forced differences (e.g. `temperature`, which current models
+  reject).
+- Default effort and thinking levels differ between models. Set them explicitly
+  per arm, and sweep them on the new model before judging cost or quality.
+- Count the whole interaction: a tool call plus its final answer, including
+  thinking tokens and cache writes.
 - Disable or warm caches identically; cold-cache latency and warm-cache latency
   are different measurements — label which one.
 - Latency: multiple runs, report p50/p95, exclude the first (cold) run or label

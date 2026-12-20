@@ -3,7 +3,8 @@
 Released: September 29, 2025
 Model ID: `claude-sonnet-4-5`
 Pricing: $3 / $15 per million input / output tokens
-Status: legacy. Superseded by `claude-sonnet-5-5.md`.
+Status: legacy. **Retired on the Claude API 2026-11-30.** Never target it.
+Migrate to `claude-sonnet-5-5.md`.
 Last verified: legacy, written at the Sonnet 4.5 launch (September 2025)
 
 ## Key features
@@ -35,7 +36,7 @@ Drop-in replacement. Same API surface.
 
 | Area | Notes |
 | :--- | :---- |
-| Model ID | Update to `claude-sonnet-4-5` |
+| Model ID | Do not set the retired 4.5 ID. Target `claude-sonnet-5-5` |
 | Extended thinking | New capability — opt in via `thinking` config for complex tasks |
 | Tool use | Parallel tool calls now available — existing serial tool use still works |
 | Prompt caching | New — add `cache_control` to reduce costs on repeated prompts |
@@ -45,7 +46,7 @@ Drop-in replacement. Same API surface.
 
 | Area | Change required |
 | :--- | :-------------- |
-| Model ID | Update to `claude-sonnet-4-5` |
+| Model ID | Do not set the retired 4.5 ID. Target `claude-sonnet-5-5` |
 | API version | Update to latest API version — some request/response fields changed |
 | Tool schemas | Verify tool definitions — Sonnet 4.5 has stricter schema validation |
 | System prompts | Review — model follows instructions more literally than 3.7 |
@@ -100,7 +101,7 @@ Drop-in replacement. Same API surface.
 
 | Version | Model ID | Status |
 | :------ | :------- | :----- |
-| Sonnet 4.6 | `claude-sonnet-4-6` | Current (GA) |
-| Sonnet 4.5 | `claude-sonnet-4-5` | Active |
-| Sonnet 4 | `claude-sonnet-4-20250514` | Active |
-| Sonnet 3.7 | `claude-3-7-sonnet-20250219` | Deprecated soon |
+| Sonnet 4.6 | `claude-sonnet-4-6` | Active |
+| Sonnet 4.5 | `claude-sonnet-4-5` | Retired |
+| Sonnet 4 | `claude-sonnet-4-20250514` | Retired |
+| Sonnet 3.7 | `claude-3-7-sonnet-20250219` | Retired |

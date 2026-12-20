@@ -17,10 +17,11 @@ Use these to test ModelPort triggering and behavior.
 
 1. "Migrate this repo to `claude-opus-5-5`. Apply required fixes first, then list optional tuning separately."
 2. "Move the classification and routing calls in `src/` to `claude-haiku-5-5` and keep the output format identical."
-3. "Migrate our OpenAI calls from `gpt-5.5` to `gpt-6.1-sol`. Move tool calling to the Responses API where needed."
-4. "Upgrade our Gemini calls to `gemini-3.8-flash` and replace `thinking_budget` with `thinking_level`."
+3. "Migrate our OpenAI calls from `gpt-5.5` to `gpt-6.2-sol`. Move tool calling to the Responses API where needed."
+4. "Upgrade our Gemini calls to `gemini-helium` and replace `thinking_budget` with `thinking_level`."
 5. "We changed the model ID and now get 400s. Find the cause and fix it."
 6. "Our agent UI goes quiet between tool calls since the upgrade. Find out why and fix it."
+7. "Find every retired or soon-retiring model ID in this repo and migrate each one."
 
 ## Advanced migrations
 

@@ -2,19 +2,17 @@
 
 What breaks when you move code to `claude-fable-5-1`, the fix for each, and what to re-tune.
 
-Model ID: `claude-fable-5-1` (Project Glasswing counterpart:
-`claude-mythos-5-1`)
+Model ID: `claude-fable-5-1` (verified organizations: `claude-mythos-5-1`)
 Pricing: $10 / $50 per million input / output tokens
 Cache reads: $0.25 per million tokens
 Context / output: 1M tokens / 128K tokens
-Last verified: 2026-10-11
-Source: Anthropic API migration guide (bundled `claude-api` skill, cached
-2026-10-06) and platform docs
+Status: legacy. Superseded by `claude-fable-5-2.md`. Still the required layer
+when upgrading from Fable 5 or older. The model itself remains active.
+Layering: apply the steps here, but take the model ID from the target guide.
+Last verified: legacy, content verified 2026-10-11
 
-Anthropic's most capable widely released model, for the most demanding
-reasoning and long-horizon agentic work. **Migrate here only when the user
-explicitly chose it.** The default upgrade target for "latest model" is
-`claude-opus-5-5`. Fable pricing is above Opus tier.
+**Migrate here only when the user explicitly chose it.** The default upgrade
+target for "latest model" is `claude-opus-5-5`.
 
 ## Changelog (vs Fable 5)
 
@@ -33,7 +31,7 @@ explicitly chose it.** The default upgrade target for "latest model" is
 | Sampling parameters | Non-default `temperature`, `top_p`, `top_k` 400. |
 | Assistant prefill | 400. Use `output_config.format` or system prompt instructions. |
 | Forced tool use | `tool_choice` `any` and `tool` 400. Use `auto` + `strict: true`, or structured outputs. |
-| Preserved thinking | Replayed thinking blocks after an edit to `system`, `tools`, or earlier `messages` 400 on accounts created on or after 2026-08-31. Keep histories append-only: mid-conversation `role: "system"` messages, `tool_addition` / `tool_removal` blocks, server-side compaction or context editing. |
+| Preserved thinking | Replayed thinking blocks after an edit to `system`, `tools`, or earlier `messages` fail the prefix check, which may or may not return 400 (always on Mythos 5.1). Keep histories append-only: mid-conversation `role: "system"` messages, `tool_addition` / `tool_removal` blocks, server-side compaction or context editing. |
 | Data retention | Requires 30-day retention. Zero-data-retention orgs get `400 invalid_request_error` unless Anthropic expressly authorized it. |
 | Refusals | Classifiers can decline cyber, biology research, and similar requests. Check `stop_reason == "refusal"` before reading `content`. |
 
@@ -83,6 +81,7 @@ blocks yourself.
 
 | Version | Model ID | Status |
 | :------ | :------- | :----- |
-| Fable 5.1 | `claude-fable-5-1` | Current |
+| Fable 5.2 | `claude-fable-5-2` | Current |
+| Fable 5.1 | `claude-fable-5-1` | Active |
 | Fable 5 | `claude-fable-5` | Active |
-| Mythos 5.1 | `claude-mythos-5-1` | Project Glasswing only |
+| Mythos 5.1 | `claude-mythos-5-1` | Verified organizations only |

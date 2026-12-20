@@ -2,13 +2,14 @@
 
 What breaks when you move code to `claude-opus-5-5`, the fix for each, and what to re-tune.
 
-Model ID: `claude-opus-5-5` (Amazon Bedrock: `anthropic.claude-opus-5-5`)
+Model ID: `claude-opus-5-5` (Amazon Bedrock: `anthropic.claude-opus-5-5` on
+bedrock-mantle; `global.` or a regional prefix on bedrock-runtime)
 Pricing: $4 / $20 per million input / output tokens (Opus 5: $5 / $25)
 Cache reads: $0.20 per million tokens
 Context / output: 1M tokens / 128K tokens
-Last verified: 2026-10-11
-Source: Anthropic API migration guide (bundled `claude-api` skill, cached
-2026-10-06) and platform docs
+Last verified: 2026-12-20
+Source: Anthropic model migration guide, "What's new", pricing, and
+deprecations pages (platform docs)
 
 This is the current Opus and the default upgrade target for Claude code.
 Layered guide: coming from Opus 4.8 or older, apply the earlier sections
@@ -24,7 +25,8 @@ first (see "Upgrade paths").
   unedited conversation prefix.
 - **Computer use via toolset only** on the Claude API and Google Cloud.
 - **Progress notes between tool calls** come back as `thinking` blocks.
-- **New `bio` safety category** joins `cyber` and `reasoning_extraction`.
+- **New `bio` and `cryptanalysis` refusal categories** join `cyber` and
+  `reasoning_extraction`.
 
 ## Required changes (will 400)
 
@@ -33,8 +35,9 @@ first (see "Upgrade paths").
 | Disabled thinking | `{type: "disabled"}` and `{type: "enabled", budget_tokens}` both 400 at every effort level. Omit `thinking` or send `{type: "adaptive"}`. Use `effort: "low"` to cut latency. |
 | Forced tool use | `tool_choice` `any` and `tool` 400 (also on `count_tokens` and Batches). Use `auto` + `strict: true` + a prompt instruction, then check a call happened. Use `output_config.format` when the forced call only existed to get JSON. |
 | Computer use | `computer_20251124` 400s on the Claude API and Google Cloud. Use `{"type": "computer_toolset_20260801"}` (no `name`, no display size, no beta header). Amazon Bedrock still accepts `computer_20251124`. The agent loop changes: the action is the `tool_use` block `name`, several calls per turn, echo `toolset_name` on every result. |
-| Preserved thinking | A replayed thinking block after an edit to `system`, `tools`, or earlier `messages` returns 400 on accounts created on or after 2026-08-31. Older accounts opt in via `thinking.block_binding.prefix_mismatch_behavior`. Keep histories append-only. |
+| Preserved thinking | A replayed thinking block after an edit to `system`, `tools`, or earlier `messages` fails the prefix check. With `thinking.block_binding.prefix_mismatch_behavior` unset it may or may not return 400, so set it explicitly. Keep histories append-only. |
 | Refusals | Check `stop_reason == "refusal"` before reading `content`. Ship a fallback opt-in. `reasoning_extraction` is not retried on a fallback. |
+| API version `2026-10-21` | Rejects `temperature`, `top_p`, `top_k` even at defaults. See `../breaking-changes.md`. |
 
 ## Silent changes (no error, behavior differs)
 
@@ -47,7 +50,7 @@ first (see "Upgrade paths").
 | `max_tokens` | Size for thinking plus reply. 64K is a good start for long agentic coding. |
 | Rate limits | Separate pool from Opus 5. Re-check the tier. |
 | Priority Tier | Not supported. |
-| Fast mode | Claude API only, $8 / $40 per million tokens. |
+| Fast mode | $8 / $40 per million tokens: Claude API, Anthropic-managed Google Cloud, and Foundry hosted on Azure (separate `-fast` deployment there). No beta header. |
 
 ## Upgrade paths
 
@@ -55,7 +58,8 @@ first (see "Upgrade paths").
 | :--- | :-------------- |
 | Opus 5 | This guide only. |
 | Opus 4.8 | `claude-opus-4-8.md` (re-tune), Opus 5 changes (thinking on by default, prompt re-tuning), then this guide. |
-| Opus 4.7 / 4.6 or older | `claude-opus-4-8.md` (includes the 4.7 breaking changes), Opus 5 changes, then this guide. |
+| Opus 4.7 / 4.6 | `claude-opus-4-8.md` (includes the 4.7 breaking changes), Opus 5 changes, then this guide. |
+| Opus 4.5 or older | `claude-opus-4-6.md`, then the row above. |
 | Sonnet 5 / 5.5 | Request surface already matches. Re-baseline for Opus pricing and rate limits. |
 
 Opus 5 specifics to carry through on a 4.x upgrade: thinking is on when

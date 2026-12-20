@@ -88,8 +88,8 @@ reviewable, and labeled as tuning unless they fix a hard compatibility failure.
   <https://developers.openai.com/api/docs/guides/prompting>
 - OpenAI Cookbook prompt migration guide:
   <https://developers.openai.com/cookbook/examples/prompt_migration_guide>
-- OpenAI Cookbook GPT-5.2 prompting and migration guide:
-  <https://developers.openai.com/cookbook/examples/gpt-5/gpt-5-2_prompting_guide>
+- OpenAI GPT-6.2 prompting guidance:
+  <https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra>
 - Context engineering summary citing Andrej Karpathy:
   <https://madplay.github.io/en/post/context-engineering>
 - Vibe coding empirical study:
