@@ -84,6 +84,7 @@ Version history:
   index, breaking-changes lookup, freshness automation, harness fixes for
   current Claude models.
 - `v0.4.0`: offline scanner, condensed skill and guides, demo README.
+- `v0.4.1`: plan gate only on provider switches, scanner gap fixes.
 - `v0.3.0`: Claude Fable 5.2, GPT-6.x, and Gemini 4 guides, retired-model
   table, Claude API version `2026-10-21` changes.
 - `v1.0.0`: stable workflow validated on real migrations (case studies).
